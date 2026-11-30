@@ -1497,9 +1497,9 @@ window.taArenaLiveUpdate=async match=>{
         percentage(left,line,left.color);
         const center=add('div','',line,'ta-ai-pair-center');
         const [title,leftLabel]=left.label.match(/^(.*) (Alt|Yok)$/).slice(1);
-        add('span',leftLabel.toLocaleUpperCase('tr'),center,'ta-ai-pair-badge');
+        add('span',leftLabel.toLocaleUpperCase('tr'),center,'ta-ai-pair-badge').style.background=left.color;
         add('span',title,center,'ta-ai-pair-title');
-        add('span',right.label.split(' ').at(-1).toLocaleUpperCase('tr'),center,'ta-ai-pair-badge');
+        add('span',right.label.split(' ').at(-1).toLocaleUpperCase('tr'),center,'ta-ai-pair-badge').style.background=right.color;
         percentage(right,line,right.color);
         const track=add('div','',card,'ta-ai-pair-track');
         for(const option of [left,right]){
