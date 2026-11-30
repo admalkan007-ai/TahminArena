@@ -1537,37 +1537,24 @@ window.taArenaLiveUpdate=async match=>{
       }
       const selected=groups.filter(g=>g.p.cat===category);
       const matchGroups=[];
-      const teamRows=new Map();
+      const byTeam=[[],[]];
       for(const group of selected){
         const options=group.os.map(option=>({...option,...splitTeam(option.label,m)}));
         const side=options[0].side;
-        if(!side||!options.every(option=>option.side===side)){
+        if(side&&options.every(option=>option.side===side)){
+          byTeam[side-1].push({...group,os:options});
+        }else{
           matchGroups.push(group);
-          continue;
-        }
-        for(const option of options){
-          if(!teamRows.has(option.label))teamRows.set(option.label,[]);
-          teamRows.get(option.label)[side-1]={option,color:group.color};
         }
       }
       if(matchGroups.length){
         add('h4','MAÇ GENELİ',out);
         matchGroups.forEach(matchCard);
       }
-      if(teamRows.size){
-        add('h4','TAKIM BAZLI TAHMİNLER',out);
-        const names=add('div','',out,'ta-ai-line');
-        add('strong',m.home_team?.name||'Ev sahibi',names);
-        add('strong',m.away_team?.name||'Deplasman',names).style.color='#d4af37';
-        for(const [label,[home,away]] of teamRows){
-          const card=add('div','',out,'ta-ai-card');
-          const line=add('div','',card,'ta-ma-line');
-          percentage(home?.option,line,home?.color||'');
-          add('span',label,line,'ta-ma-label');
-          percentage(away?.option,line,away?.color||'');
-          const bars=add('div','',card,'ta-ma-bar');
-          for(const team of [home,away])drawBar(team?.option,add('div','',bars),team?.color);
-        }
+      for(const [index,team] of [m.home_team,m.away_team].entries()){
+        if(!byTeam[index].length)continue;
+        add('h4',team?.name||(index===0?'Ev sahibi':'Deplasman'),out);
+        byTeam[index].forEach(matchCard);
       }
     }
     render();
