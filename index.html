@@ -1436,25 +1436,34 @@ rows=all;fixture=null;render();if(days===1&&offset===0){try{const matches=new Ma
 
 <script>
 (()=>{
-async function findSavedPrediction(match){
-  const kickoff=Date.parse(match.time_utc||match.utcDate||match.date);
-  const name=[match.home_team?.name,match.away_team?.name].join(' – ');
-  const seen=new Set();
-  let cursor='';
-  do{
-    if(seen.has(cursor))throw Error('Tekrarlanan kayıt sayfası');
-    seen.add(cursor);
-    const url=new URL('https://tahminarena-ai.admalkan007.workers.dev/success');
-    url.search=new URLSearchParams({days:7,offset:0,cursor});
-    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+async function readPredictionPage(cursor){
+  const url=new URL('https://tahminarena-ai.admalkan007.workers.dev/success');
+  url.search=new URLSearchParams({days:7,offset:0,cursor});
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),25000);
+  try{
+    const response=await fetch(url,{signal:controller.signal});
     if(!response.ok)throw Error('HTTP '+response.status);
     const page=await response.json();
     if(!Array.isArray(page.items))throw Error('Geçersiz kayıt verisi');
+    return page;
+  }finally{
+    clearTimeout(timer);
+  }
+}
+async function findSavedPrediction(match,lookup){
+  const kickoff=Date.parse(match.time_utc||match.utcDate||match.date);
+  const name=[match.home_team?.name,match.away_team?.name].join(' – ');
+  do{
+    const cursor=lookup.cursor;
+    if(lookup.seen.has(cursor))throw Error('Tekrarlanan kayıt sayfası');
+    const page=await readPredictionPage(cursor);
+    lookup.seen.add(cursor);
     const saved=page.items.find(row=>String(row.id)===String(match.id)&&
       (Number(row.kickoff)===kickoff||row.name===name));
     if(saved)return saved;
-    cursor=page.next;
-  }while(cursor);
+    lookup.cursor=page.next;
+  }while(lookup.cursor);
   return null;
 }
 function splitTeam(label,m){
@@ -1476,7 +1485,7 @@ window.taArenaLiveUpdate=async match=>{
   if(window.taAdmin!==true||!dialog.open||tab.getAttribute('aria-pressed')!=='true')return;
   if(view?.match.id!==match.id){
     category='Maç sonucu';
-    view={match,loading:false,stats:null,statsPending:false,nextStatsAt:0,saved:null,nextRecordAt:0,recordError:false};
+    view={match,loading:false,stats:null,statsPending:false,nextStatsAt:0,saved:null,nextRecordAt:0,recordError:false,lookup:{cursor:'',seen:new Set()}};
   }
   const state=view;
   state.match=match;
@@ -1495,7 +1504,8 @@ window.taArenaLiveUpdate=async match=>{
   }
   try{
     if(!state.saved&&Date.now()>=state.nextRecordAt){
-      state.saved=await findSavedPrediction(state.match);
+      state.saved=await findSavedPrediction(state.match,state.lookup);
+      state.lookup={cursor:'',seen:new Set()};
       state.nextRecordAt=Date.now()+30000;
       state.recordError=false;
     }
@@ -1582,12 +1592,15 @@ window.taArenaLiveUpdate=async match=>{
       }
     }
     render();
-  }catch{
+  }catch(error){
+    console.warn('ARENA AI canlı paneli',error);
     state.recordError=true;
     state.nextRecordAt=Date.now()+8000;
     if(active(state)){
-      out.replaceChildren();
-      add('p','Kayıtlı tahminler şu an alınamadı. Tekrar deneniyor…',out);
+      if(!state.saved){
+        out.replaceChildren();
+        add('p','Kayıtlı tahminler şu an alınamadı. Tekrar deneniyor…',out);
+      }
     }
   }finally{
     state.loading=false;
