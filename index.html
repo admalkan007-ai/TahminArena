@@ -173,7 +173,7 @@ window.taQuota={keys:()=>[],take:()=>{document.getElementById('ta-auth-launch')?
 <div id="ta-prem-plans"><div class="new-prem-title">♕<h2>ARENA PREMIUM</h2><small>Tüm kilitleri kaldır. Sınırları aş.</small></div><div class="new-compare"><table><tr><th>Üyelik farkları</th><th>Ücretsiz</th><th>Premium</th></tr><tr><td>Günlük analiz hakkı</td><td>5</td><td>∞</td></tr><tr><td>Gelişmiş analizler</td><td>5 hak</td><td>✓</td></tr><tr><td>Yapay zekâ</td><td>—</td><td>✓</td></tr><tr><td>Kupon merkezi</td><td>—</td><td>✓</td></tr></table></div><div class="new-benefits"></div><label class="new-plan"><input type="radio" name="plan" checked><span>Yıllık Premium<small>%44 tasarruf</small></span><b>999,90 TL</b></label><label class="new-plan"><input type="radio" name="plan"><span>Aylık Premium<small>Aylık üyelik</small></span><b>149,90 TL</b></label><button id="ta-prem-open" class="new-gold">PREMIUM ÖN GÖSTERİM</button><p class="ta-prem-note" style="text-align:center">Ücretli üyelik henüz satışa açılmadı.</p></div><div id="ta-prem-panel" hidden>
 <div class="new-member"><h2>ARENA PREMIUM</h2><small>Ücretsiz test erişimi · Ödeme alınmaz</small><hr><span>ANALİZ HAKKI</span><h2>Sınırsız <b style="float:right;font-size:36px">∞</b></h2><button type="button" id="ta-prem-back">‹ Üyelik planları</button></div>
 <div class="card"><button class="ta-prem-match" id="ta-prem-enter">Detaylı Maç Analizi ›</button></div>
-<div class="card"><button class="ta-prem-match" id="ta-coupon-open" type="button">YZ Kupon Merkezi ›</button><div id="ta-coupon-panel" hidden><h3 style="color:#d4af37">Kupon Merkezi</h3><p class="ta-prem-note">Ücretsiz test erişimi · Oran sağlayıcısı henüz bağlı değil.</p><label for="ta-coupon-count">Maç sayısı</label><select id="ta-coupon-count" style="width:100%;padding:10px;margin:8px 0;background:#222;color:#fff;border:1px solid #80672f;border-radius:8px"><option>3</option><option>5</option><option>10</option></select><div class="pa-card"><h3>Güncel oranlar</h3><p>Yetkili oran kaynağı bağlandığında maç ve bahis kalemleri burada gösterilecek.</p><p>Toplam oran: —</p></div><button type="button" disabled style="width:100%;padding:12px;opacity:.55">Kupon oluştur · Bağlantı bekleniyor</button><div class="pa-card"><h3>Geçmiş kuponlar</h3><p>Henüz kayıt yok.</p></div><p class="ta-prem-note">Otomatik bahis oynanmaz. Kazanç garantisi yoktur.</p><button type="button" id="ta-coupon-close">‹ Kapat</button></div></div>
+<div class="card"><button class="ta-prem-match" id="ta-coupon-open" type="button">YZ Kupon Merkezi ›</button><div id="ta-coupon-panel" hidden><div id="ta-coupon-builder"></div><button type="button" id="ta-coupon-close">‹ Kapat</button></div></div>
 <div class="card" id="ta-prem-list" hidden><button class="ta-prem-match" id="ta-prem-list-back">‹ Premium</button><h2>Günün maçları</h2><div id="ta-prem-games"></div></div>
 <div class="card" id="ta-prem-analysis" hidden></div>
 </div>
@@ -981,7 +981,7 @@ body>header{font-size:19px!important;padding:15px 42px!important;letter-spacing:
 <style>
 body>header{font-size:19px!important;font-weight:750;letter-spacing:.5px;color:#e8c568;background:#151515;padding:17px 48px!important;text-shadow:0 0 12px #d4af3733;border-bottom:1px solid #423725}body>header:after{content:'';display:block;width:36px;height:2px;background:#d4af37;margin:4px auto 0;border-radius:3px}#ta-menu,#new-search{width:38px;height:38px;border:1px solid #66532b!important;background:#211c13!important;border-radius:10px;color:#f1cf70!important;display:grid;place-items:center;padding:0!important}#ta-menu svg,#new-search svg{width:22px;height:22px}body>nav{left:50%!important;transform:translateX(-50%);width:calc(100% - 16px)!important;max-width:850px;bottom:calc(6px + env(safe-area-inset-bottom));border:1px solid #423725!important;border-radius:20px;background:#1b1b1b!important;padding:5px 2px;z-index:50}body>nav button{color:#999!important;background:transparent!important;font-size:10px!important;padding:4px 0!important;min-width:0;position:relative;line-height:1.6}body>nav button svg{width:24px!important;height:24px!important;margin:5px 0;color:inherit;stroke-width:1.6}body>nav button.active{color:#e8c568!important;background:radial-gradient(ellipse at 50% 30%,#d4af3740,transparent 55%)!important}body>nav button:after{content:'';display:block;height:3px;width:18px;border-radius:5px;margin:4px auto 0}body>nav button.active:after{background:#d4af37}body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}#ta-match-filter>button{display:none!important}#ta-days button{flex:1;min-width:0;border:0;border-radius:10px;background:#202020}#ta-days button[aria-pressed=true]{background:#d4af37;color:#111}#ta-days button span,#ta-days button strong{display:block}#ta-days button strong{font-size:18px}#ta-match-filter{display:flex;flex-direction:column;align-items:stretch}#ta-match-filter input{max-width:none!important;width:100%;border-radius:10px!important;padding:10px!important}#ta-daily .ta-live-league,#live-list .ta-live-league,.new-league{background:#2b2518!important;border-radius:9px 9px 0 0;color:#e8c568;padding:8px!important}#ta-daily .ta-live-row,#live-list .ta-live-row{background:#1b1b1b;border-bottom:1px solid #303030}#coupon{color:#eee}#coupon h2{font-size:19px;color:#e8c568;margin:8px 0 14px}#coupon .cp-card{background:#1b1b1b;border:1px solid #383020;border-radius:16px;padding:14px;margin:12px 0;width:100%;text-align:left;color:#e8c568}#coupon button.cp-card{cursor:pointer}#coupon .cp-gold{background:#211d15;border-color:#655322}.cp-row{display:flex;align-items:center;gap:12px}.cp-row>div{flex:1}.cp-row svg{flex-shrink:0;width:27px;height:27px}.cp-card strong{display:block;font-size:17px}.cp-card small{display:block;color:#aaa;font-size:11px;margin-top:4px}.cp-progress{display:flex;gap:4px;margin-top:8px}.cp-progress i{height:4px;flex:1;background:#423725;border-radius:5px}.cp-progress i.on{background:#d4af37}.cp-flow{display:flex;justify-content:space-around;text-align:center;margin:16px 0}.cp-flow svg{display:block;margin:auto;width:42px;height:42px;padding:9px;background:#332a19;border-radius:50%}.cp-foot{border-top:1px solid #51452c;padding-top:10px;font-size:11px}.cp-graph{width:100%;height:65px;margin:12px 0}.cp-back{background:#252119;color:#e8c568;border:1px solid #51452c;border-radius:9px;padding:8px 12px;margin-bottom:8px}#new-stat-back,#ta-live-detail button,.ta-profile button{border-radius:9px}button:focus-visible{outline:2px solid #e8c568;outline-offset:2px}
 </style><script>
-(()=>{const $=id=>document.getElementById(id);const paths={menu:'M3 6h18M3 12h18M3 18h18',chart:'M3 3v18h18M7 16v-4m5 4V8m5 8V5M3 11l6-6 4 4 8-7',ticket:'M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6V5Zm11 0v3m0 3v2m0 3v3',brain:'M12 18V5a3 3 0 0 0-6-1 4 4 0 0 0-3 6 4 4 0 0 0 1 7 4 4 0 0 0 8 1Zm0 0V5a3 3 0 0 1 6-1 4 4 0 0 1 3 6 4 4 0 0 1-1 7 4 4 0 0 1-8 1',database:'M3 5a9 3 0 1 0 18 0a9 3 0 1 0-18 0M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0',zap:'M13 2 3 14h8l-1 8 11-12h-8z',arrow:'M6 18 18 6M6 6h12v12',lock:'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4',crown:'M2 5l5 5 5-7 5 7 5-5-3 13H5zM5 22h14'};const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;$('ta-menu').innerHTML=icon('menu');const cp=$('coupon');cp.innerHTML=`<h2>Kupon Merkezi</h2><div class="cp-card cp-gold"><div class="cp-row"><div><small>GÜNLÜK ANALİZ HAKKI</small><strong id="cp-count" style="font-size:26px">—/5</strong><div class="cp-progress">${'<i></i>'.repeat(5)}</div></div>${icon('zap')}</div></div><button class="cp-card" id="cp-stats"><div class="cp-row">${icon('chart')}<div><strong>ARENA AI İstatistik</strong><small>Tahmin başarı ve performans analizi</small></div>${icon('lock')}</div><svg class="cp-graph" viewBox="0 0 320 65" preserveAspectRatio="none" aria-hidden="true">${[18,30,24,37,30,45,38,52,43,57,49,61].map((h,i)=>`<rect x="${i*26+4}" y="${65-h}" width="14" height="${h}" rx="3" fill="#d4af37" opacity="${.15+i*.045}"/>`).join('')}<path d="M0 55 L28 43 L56 48 L84 30 L112 38 L140 23 L168 31 L196 13 L224 23 L252 8 L280 16 L320 3" fill="none" stroke="#e8c568" stroke-width="1.5"/></svg><small>77 lig　 ·　 Başarı analizi　 ·　 10 dk kontrol</small></button><button class="cp-card cp-gold" id="cp-ai"><div class="cp-row">${icon('brain')}<div><strong>YZ Kupon Merkezi</strong><small>Otomatik kupon oluşturucu</small></div>${icon('lock')}</div><div class="cp-flow">${[['database','Maç verileri'],['brain','YZ analizi'],['ticket','Kupon']].map(([k,t])=>`<div>${icon(k)}<small>${t}</small></div>`).join('')}</div><div class="cp-row cp-foot">${icon('crown')}<div>ARENA PREMIUM</div>${icon('arrow')}</div></button>`;const nav=document.querySelector('nav button[onclick*=coupon]');$('cp-stats').onclick=()=>{if(window.taAdmin!==true){alert('Bu bölüm yalnızca admin hesabına açıktır.');return;}showPage('stats',nav);};$('cp-ai').onclick=()=>{document.querySelector('nav button[onclick*=premium]').click();if(!$('ta-prem-panel').hidden)$('ta-coupon-open').click()};const back=document.createElement('button');back.className='cp-back';back.textContent='‹ Kupon Merkezi';back.onclick=()=>nav.click();$('stats').prepend(back);function quota(){const n=window.taRemaining;$('cp-count').textContent=(window.taAdmin?'∞':(Number.isInteger(n)?n:'—')+'/5');cp.querySelectorAll('.cp-progress i').forEach((e,i)=>e.classList.toggle('on',Number.isInteger(n)&&i<n))}new MutationObserver(quota).observe(cp,{attributes:true,attributeFilter:['class']});quota();if(!document.querySelector('main .page.active'))nav.click();const days=$('ta-days');function format(){for(const b of days.querySelectorAll('button')){if(b.children.length)continue;const t=b.textContent.match(/^(.*?) (\d{2})\.\d{2}$/);if(t){b.replaceChildren();const a=document.createElement('span'),c=document.createElement('strong');a.textContent=t[1];c.textContent=t[2];b.append(a,c)}}}new MutationObserver(format).observe(days,{childList:true});format();})();
+(()=>{const $=id=>document.getElementById(id);const paths={menu:'M3 6h18M3 12h18M3 18h18',chart:'M3 3v18h18M7 16v-4m5 4V8m5 8V5M3 11l6-6 4 4 8-7',ticket:'M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6V5Zm11 0v3m0 3v2m0 3v3',brain:'M12 18V5a3 3 0 0 0-6-1 4 4 0 0 0-3 6 4 4 0 0 0 1 7 4 4 0 0 0 8 1Zm0 0V5a3 3 0 0 1 6-1 4 4 0 0 1 3 6 4 4 0 0 1-1 7 4 4 0 0 1-8 1',database:'M3 5a9 3 0 1 0 18 0a9 3 0 1 0-18 0M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0',zap:'M13 2 3 14h8l-1 8 11-12h-8z',arrow:'M6 18 18 6M6 6h12v12',lock:'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4',crown:'M2 5l5 5 5-7 5 7 5-5-3 13H5zM5 22h14'};const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;$('ta-menu').innerHTML=icon('menu');const cp=$('coupon');cp.innerHTML=`<h2>Kupon Merkezi</h2><div class="cp-card cp-gold"><div class="cp-row"><div><small>GÜNLÜK ANALİZ HAKKI</small><strong id="cp-count" style="font-size:26px">—/5</strong><div class="cp-progress">${'<i></i>'.repeat(5)}</div></div>${icon('zap')}</div></div><button class="cp-card" id="cp-stats"><div class="cp-row">${icon('chart')}<div><strong>ARENA AI İstatistik</strong><small>Tahmin başarı ve performans analizi</small></div>${icon('lock')}</div><svg class="cp-graph" viewBox="0 0 320 65" preserveAspectRatio="none" aria-hidden="true">${[18,30,24,37,30,45,38,52,43,57,49,61].map((h,i)=>`<rect x="${i*26+4}" y="${65-h}" width="14" height="${h}" rx="3" fill="#d4af37" opacity="${.15+i*.045}"/>`).join('')}<path d="M0 55 L28 43 L56 48 L84 30 L112 38 L140 23 L168 31 L196 13 L224 23 L252 8 L280 16 L320 3" fill="none" stroke="#e8c568" stroke-width="1.5"/></svg><small>77 lig　 ·　 Başarı analizi　 ·　 10 dk kontrol</small></button><button class="cp-card cp-gold" id="cp-ai"><div class="cp-row">${icon('brain')}<div><strong>YZ Kupon Merkezi</strong><small>Otomatik kupon oluşturucu</small></div>${icon('lock')}</div><div class="cp-flow">${[['database','Maç verileri'],['brain','YZ analizi'],['ticket','Kupon']].map(([k,t])=>`<div>${icon(k)}<small>${t}</small></div>`).join('')}</div><div class="cp-row cp-foot">${icon('crown')}<div>ARENA PREMIUM</div>${icon('arrow')}</div></button>`;const nav=document.querySelector('nav button[onclick*=coupon]');$('cp-stats').onclick=()=>{if(window.taAdmin!==true){alert('Bu bölüm yalnızca admin hesabına açıktır.');return;}showPage('stats',nav);};$('cp-ai').onclick=()=>{document.querySelector('nav button[onclick*=premium]').click();if(!$('ta-prem-panel').hidden)$('ta-coupon-panel').hidden=false};const back=document.createElement('button');back.className='cp-back';back.textContent='‹ Kupon Merkezi';back.onclick=()=>nav.click();$('stats').prepend(back);function quota(){const n=window.taRemaining;$('cp-count').textContent=(window.taAdmin?'∞':(Number.isInteger(n)?n:'—')+'/5');cp.querySelectorAll('.cp-progress i').forEach((e,i)=>e.classList.toggle('on',Number.isInteger(n)&&i<n))}new MutationObserver(quota).observe(cp,{attributes:true,attributeFilter:['class']});quota();if(!document.querySelector('main .page.active'))nav.click();const days=$('ta-days');function format(){for(const b of days.querySelectorAll('button')){if(b.children.length)continue;const t=b.textContent.match(/^(.*?) (\d{2})\.\d{2}$/);if(t){b.replaceChildren();const a=document.createElement('span'),c=document.createElement('strong');a.textContent=t[1];c.textContent=t[2];b.append(a,c)}}}new MutationObserver(format).observe(days,{childList:true});format();})();
 </script>
 <style>#live-list .ta-live-row:has(.ta-follow-star),html[data-view=mobile] #live-list .ta-live-row:has(.ta-follow-star),.ta-live-row:has(.ta-follow-star){grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr) 26px 12px!important}.ta-live-row .ta-follow-star{display:grid!important;visibility:visible!important;opacity:1!important;min-width:24px;min-height:28px;z-index:1}</style>
 <style>
@@ -1289,16 +1289,16 @@ window.taArenaOdds=(()=>{
  const [h,x,a]=data['Maç sonucu'].map(r=>r[1]);teamData['Maç sonucu']=[['Galibiyet',h,a],['Beraberlik',x,x],['Mağlubiyet',a,h]];
  return {active:audit.length,used:audit.filter(a=>Number.isFinite(a.after)).length,statOnly:audit.filter(a=>Number.isFinite(a.before)&&!Number.isFinite(a.after)).length,unavailable:audit.filter(a=>!Number.isFinite(a.before)).length,audit};
  }
- async function auditAll(progress, stopped, selectedDay,io=null){
+ async function auditAll(progress, stopped, selectedDay,io=null,coupon=false){
  if(!window.taAdmin)throw Error('Admin yetkisi gerekli');
  if(!token)token=prompt('Özel İDDAA test erişim anahtarı')?.trim()||'';
  if(!token)throw Error('Erişim anahtarı girilmedi');
- const get=async u=>{const r=await fetch(u,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Worker HTTP '+r.status);const j=await r.json();if(!j.success)throw Error('Worker yanıtı geçersiz');return j;};
+ const get=async u=>{const r=await fetch(u,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)});if(r.status===401)token='';if(!r.ok)throw Error('Worker HTTP '+r.status);const j=await r.json();if(!j.success)throw Error('Worker yanıtı geçersiz');return j;};
  const list=await get(base);if(!Array.isArray(list.maclar))throw Error('Maç listesi geçersiz');
  const all=unique(list.maclar.filter(x=>x.fixture_id));const now=Date.now();const dayOf=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(t)).filter(p=>p.type!=='literal').reduce((a,p)=>(a[p.type]=p.value,a),{});const dateKey=t=>{const p=dayOf(t);return p.year+'-'+p.month+'-'+p.day;};const future=all.filter(x=>Date.parse(x.start_time)>now);const upcoming=future.filter(x=>!selectedDay||dateKey(x.start_time)===selectedDay);const rows=[];
  const ids=new Map([...leagueMap].map(([k,v])=>[v,k]));fixtureCache.clear();
  await window.taAuditPool(upcoming,4,()=>stopped()||!window.taAdmin,async(x,index)=>{const row={lig:x.tournament_id,mac:x.home_team+' – '+x.away_team,id:x.fixture_id,aktif:null,birlesik:null,istatistik:null,eksik:null,durum:'',eksikler:[]};
- try{const lid=ids.get(Number(x.tournament_id));if(!lid)throw Error('Lig kimliği doğrulanmadı');const fs=await leagueFixtures({league_id:lid},io);const hits=fs.filter(f=>f.id&&Math.abs(time(f)-Date.parse(x.start_time))<=300000&&pair(f,x));const matches=[...new Map(hits.map(f=>[f.id,f])).values()];if(matches.length!==1)throw Error('Fikstür eşleşmesi: '+matches.length+' · Saat adayları: '+fs.filter(f=>Math.abs(time(f)-Date.parse(x.start_time))<=300000).map(f=>names(f.home_team)[0]+' – '+names(f.away_team)[0]).join('; '));const m={...matches[0],league_id:lid};row.pitchId=m.id;row.pitchLeague=lid;if(resolve(m,upcoming,fs).fixture_id!==x.fixture_id)throw Error('Ters doğrulama uyuşmadı');const d=await get(base+'?id='+encodeURIComponent(x.fixture_id));if(d.fixture_id!==x.fixture_id||!Array.isArray(d.markets))throw Error('Detay kimliği geçersiz');row.aktif=d.markets.reduce((n,p)=>n+(p.options||[]).filter(o=>o.active===true).length,0);const t=Date.parse(d.updated_at);if(!Number.isFinite(t)||t>Date.now()||t>=time(m)||Date.now()-t>86400000||time(m)<=Date.now())throw Error('Oran zamanı geçersiz veya eski');rememberPair(m,x,fs);const r=await window.taArenaAI(m,{odds:d,io});if(!r||r.active!==row.aktif)throw Error('Model sayaçları uyuşmadı');row.birlesik=r.used;row.istatistik=r.statOnly;row.eksik=r.unavailable;row.eksikler=r.audit.filter(a=>!Number.isFinite(a.after)).map(a=>({secenek:a.label,durum:a.status,oran:a.price}));row.durum=r.unavailable?'Hesaplama eksik':r.statOnly?'Yalnız istatistik içeren seçenek var':'Hesaplandı';}catch(e){row.durum=String(e.message||e);}rows.push(row);progress(rows,upcoming.length,all.length-future.length);
+ try{const lid=ids.get(Number(x.tournament_id));if(!lid)throw Error('Lig kimliği doğrulanmadı');const fs=await leagueFixtures({league_id:lid},io);const hits=fs.filter(f=>f.id&&Math.abs(time(f)-Date.parse(x.start_time))<=300000&&pair(f,x));const matches=[...new Map(hits.map(f=>[f.id,f])).values()];if(matches.length!==1)throw Error('Fikstür eşleşmesi: '+matches.length+' · Saat adayları: '+fs.filter(f=>Math.abs(time(f)-Date.parse(x.start_time))<=300000).map(f=>names(f.home_team)[0]+' – '+names(f.away_team)[0]).join('; '));const m={...matches[0],league_id:lid};row.pitchId=m.id;row.pitchLeague=lid;if(resolve(m,upcoming,fs).fixture_id!==x.fixture_id)throw Error('Ters doğrulama uyuşmadı');const d=await get(base+'?id='+encodeURIComponent(x.fixture_id));if(d.fixture_id!==x.fixture_id||!Array.isArray(d.markets))throw Error('Detay kimliği geçersiz');row.aktif=d.markets.reduce((n,p)=>n+(p.options||[]).filter(o=>o.active===true).length,0);const t=Date.parse(d.updated_at);if(!Number.isFinite(t)||t>Date.now()||t>=time(m)||Date.now()-t>86400000||time(m)<=Date.now())throw Error('Oran zamanı geçersiz veya eski');rememberPair(m,x,fs);const r=await window.taArenaAI(m,{odds:d,io,coupon});if(coupon&&r)row.coupon={match:m,model:r};if(!r||r.active!==row.aktif)throw Error('Model sayaçları uyuşmadı');row.birlesik=r.used;row.istatistik=r.statOnly;row.eksik=r.unavailable;row.eksikler=r.audit.filter(a=>!Number.isFinite(a.after)).map(a=>({secenek:a.label,durum:a.status,oran:a.price}));row.durum=r.unavailable?'Hesaplama eksik':r.statOnly?'Yalnız istatistik içeren seçenek var':'Hesaplandı';}catch(e){row.durum=String(e.message||e);}rows.push(row);progress(rows,upcoming.length,all.length-future.length);
  });return {rows,total:upcoming.length,excluded:all.length-future.length};
  }
  return {read,apply,coverage,auditAll};
@@ -1333,7 +1333,10 @@ window.taArenaAI=async function(m, auditMode=null){
  const halfInputs=()=>{const v=samples.map((l,j)=>l.map(({x})=>{const h=halfScore(x);return h?(x.home_team.id===teams[j].id?h:h.map(a=>a.slice().reverse())):null;}).filter(Boolean));const n=Math.min(...v.map(l=>l.length));if(n>=3)return {source:'Doğrulanmış gol olayları',counts:v.map(l=>l.length),rates:[0,1].map(k=>[0,1].map(j=>(mean(v[j].slice(0,n).map(x=>x[k][0]))+mean(v[1-j].slice(0,n).map(x=>x[k][1])))/2))};const a=pairMetric('expected_goals','FirstHalf'),b=pairMetric('expected_goals','SecondHalf');if(a&&b&&a.every((x,i)=>x+b[i]>0)){const first=goals.map((g,i)=>g*a[i]/(a[i]+b[i]));return {source:'Deneysel: gerçek yarı xG oranıyla maç gol beklentisi dağıtıldı',counts:v.map(l=>l.length),rates:[first,goals.map((g,i)=>g-first[i])]};}return {source:'Yarı gol olayları ve yarı xG yetersiz',counts:v.map(l=>l.length),rates:null};};
  const halfInput=halfInputs();
  for(const [i,cat,period] of [[0,'İlk yarı','FirstHalf'],[1,'İkinci yarı','SecondHalf']]){const ls=halfInput.rates?.[i];if(ls){pairThreshold(cat,'Gol · ',ls,[.5,1.5,2.5]);if(!data[cat].some(r=>r[0]==='0.5 Üst'))thresholds(data[cat],ls[0]+ls[1],[.5,1.5,2.5]);}for(const [key,label,limits] of [['corners','Korner · ',[.5,1.5,2.5,3.5]],['yellow_cards','Sarı kart · ',[.5,1.5,2.5]],['red_cards','Kırmızı kart · ',[.5]]])pairThreshold(cat,label,pairMetric(key,period),limits);}
- let odds=null,oddsError="";try{odds=auditMode?auditMode.odds:await window.taArenaOdds.read(m)}catch(e){oddsError=e.message||"Bilinmeyen hata";}if(!valid())return;const model=(kind,period)=>{const p=({fulltime:'All',p1:'FirstHalf',p2:'SecondHalf'})[period];if(!p)return null;if(kind==='bookings')return pairMetric('yellow_cards',p);if(kind!=='goals')return pairMetric(kind,p);if(p==='All')return goals;return halfInput.rates?.[p==='FirstHalf'?0:1]||null;};const baseMS=data['Maç sonucu'].map(r=>r[1]);if(auditMode?.statsOnly){const valid=p=>Number.isFinite(p)&&p>=0&&p<=1;const count=Object.values(data).flat().filter(r=>valid(r[1])).length+Object.values(teamData).flat().reduce((n,r)=>n+Number(valid(r[1]))+Number(valid(r[2])),0);window.taSavePrediction?.(m,data,teamData,null);return {statOnly:count};}const oddsResult=window.taArenaOdds.apply(odds,data,teamData,model,teams);window.taSavePrediction?.(m,data,teamData,oddsResult);if(auditMode)return oddsResult;
+ let odds=null,oddsError="";try{odds=auditMode?auditMode.odds:await window.taArenaOdds.read(m)}catch(e){oddsError=e.message||"Bilinmeyen hata";}if(!valid())return;const model=(kind,period)=>{const p=({fulltime:'All',p1:'FirstHalf',p2:'SecondHalf'})[period];if(!p)return null;if(kind==='bookings')return pairMetric('yellow_cards',p);if(kind!=='goals')return pairMetric(kind,p);if(p==='All')return goals;return halfInput.rates?.[p==='FirstHalf'?0:1]||null;};const baseMS=data['Maç sonucu'].map(r=>r[1]);if(auditMode?.statsOnly){const valid=p=>Number.isFinite(p)&&p>=0&&p<=1;const count=Object.values(data).flat().filter(r=>valid(r[1])).length+Object.values(teamData).flat().reduce((n,r)=>n+Number(valid(r[1]))+Number(valid(r[2])),0);window.taSavePrediction?.(m,data,teamData,null);return {statOnly:count};}const oddsResult=window.taArenaOdds.apply(odds,data,teamData,model,teams);if(auditMode?.coupon){
+  const form=contexts.map(context=>context[0].slice(0,5).map(([a,b])=>a>b?'G':a===b?'B':'M'));
+  return {...oddsResult,form,goals,standings};
+ }window.taSavePrediction?.(m,data,teamData,oddsResult);if(auditMode)return oddsResult;
  const tabs=add('div','',out,'ta-ai-tabs'),body=add('div','');const buttons=[];function render(k){body.replaceChildren();buttons.forEach(([name,b])=>b.setAttribute('aria-pressed',String(name===k)));add('h4','MAÇ GENELİ',body);if(!data[k].length)add('p','Bu kategori için doğrulanmış model girdisi henüz yeterli değil.',body);const rows=data[k],used=new Set();const pct=p=>Math.max(0,Math.min(100,p*100));for(const [label,p] of rows){if(used.has(label))continue;const match=label.match(/^(.*) (Alt|Üst)$/);let left,right,title;if(match){const base=match[1],a=rows.find(x=>x[0]===base+' Alt'),b=rows.find(x=>x[0]===base+' Üst');if(a&&b){left=['Alt',a[1]];right=['Üst',b[1]];title=base;used.add(a[0]);used.add(b[0]);}}else if(label==='Karşılıklı gol var'){left=['Yok',1-p];right=['Var',p];title='Karşılıklı gol';used.add('Karşılıklı gol yok');}used.add(label);const card=add('div','',body,'ta-ai-card');if(left&&right){const line=add('div','',card,'ta-ai-pair-line');add('strong','%'+pct(left[1]).toFixed(1),line);const center=add('div','',line,'ta-ai-pair-center');add('span',left[0].toLocaleUpperCase('tr'),center,'ta-ai-pair-badge');add('span',title==='Karşılıklı gol'?'KG':title,center,'ta-ai-pair-title');add('span',right[0].toLocaleUpperCase('tr'),center,'ta-ai-pair-badge');add('strong','%'+pct(right[1]).toFixed(1),line).style.color='#d4af37';const track=add('div','',card,'ta-ai-pair-track');for(const [i,v] of [left[1],right[1]].entries()){const seg=add('span','',track);seg.style.flexGrow=String(pct(v));seg.style.background=i?'#d4af37':'#eee';}}else{const line=add('div','',card,'ta-ai-line');add('strong',label,line);add('strong','%'+pct(p).toFixed(1),line).style.color='#d4af37';const track=add('div','',card,'ta-ai-track');add('i','',track).style.width=pct(p)+'%';}}add('small','Deneysel model tahmini · Garanti değildir',body);add('h4','TAKIM BAZLI TAHMİNLER',body);const names=add('div','',body,'ta-ai-line');add('strong',teams[0].name,names);add('strong',teams[1].name,names).style.color='#d4af37';if(!teamData[k].length)add('p','Takım bazlı doğrulanmış veri yetersiz.',body);for(const [label,a,b] of teamData[k]){const card=add('div','',body,'ta-ai-card'),line=add('div','',card,'ta-ma-line');add('strong','%'+(a*100).toFixed(1),line);add('span',label,line,'ta-ma-label');add('strong','%'+(b*100).toFixed(1),line).style.color='#d4af37';const bar=add('div','',card,'ta-ma-bar');for(const p of [a,b]){const t=add('div','',bar);add('i','',t).style.width=Math.max(0,Math.min(100,p*100))+'%';}}add('h4','ARENA AI değerlendirmesi',body);add('p','Deneysel model · Form, sezon, saha, H2H, lig gol ortalamaları, xG ve ilgili maç istatistikleri. Kalibrasyon tamamlanmadı.',body);}
  for(const k of Object.keys(data)){const b=add('button',k,tabs);b.type='button';buttons.push([k,b]);b.onclick=()=>render(k);}render('Maç sonucu');
  if(window.taAdmin){try{const context=document.getElementById('ac-match-audit');if(!context)return;context.replaceChildren();add('h4','Son incelenen maç: '+teams.map(t=>t.name).join(' – '),context);
@@ -1606,5 +1609,154 @@ window.taArenaLiveUpdate=async match=>{
     state.loading=false;
   }
 };
+})();
+</script>
+
+<style>
+#ta-ai-coupon{max-width:650px;margin:0 auto;color:#eee}
+#ta-ai-coupon h2,#ta-ai-coupon h3{color:#e5c36b}
+#ta-ai-coupon form{display:grid;gap:10px}
+#ta-ai-coupon select,#ta-ai-coupon input,#ta-ai-coupon button{box-sizing:border-box;width:100%;padding:10px;border:1px solid #80682e;border-radius:8px;background:#222;color:#eee;font:inherit}
+#ta-ai-coupon button{background:#e5c36b;color:#171717;font-weight:700;cursor:pointer}
+#ta-ai-coupon button:disabled{opacity:.55;cursor:default}
+#ta-ai-coupon article{padding:12px;margin:8px 0;background:#222;border-radius:10px}
+#ta-ai-coupon article p{margin:6px 0}
+#ta-ai-coupon small{display:block;color:#ccc;margin-top:5px}
+#ta-ai-coupon [hidden]{display:none}
+</style>
+<script>
+(()=>{
+  const root=document.getElementById('ta-coupon-builder');
+  root.innerHTML='<div class="card" id="ta-ai-coupon"><h2>YZ Kupon Merkezi</h2><form><label>Kupon türü<select name="mode"><option value="count">Maç sayısına göre</option><option value="target">Hedef toplam orana göre</option></select></label><label><span>Maç sayısı</span><input name="value" type="number" min="1" max="8" step="1" value="3" required></label><button type="submit">ARENA AI kuponu oluştur</button></form><p role="status"></p><div class="ta-coupon-result"></div></div>';
+  const form=root.querySelector('form'),mode=form.elements.mode,input=form.elements.value;
+  const status=root.querySelector('[role="status"]');
+  const result=root.querySelector('.ta-coupon-result');
+  let running=false;
+  const format=(value,digits=2)=>value.toLocaleString('tr-TR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+  function add(parent,tag,text){
+    const node=document.createElement(tag);
+    node.textContent=text;
+    parent.append(node);
+    return node;
+  }
+  mode.onchange=()=>{
+    const count=mode.value==='count';
+    input.previousElementSibling.textContent=count?'Maç sayısı':'Hedef toplam oran';
+    input.min=count?'1':'1.01';
+    input.max=count?'8':'';
+    input.step=count?'1':'0.01';
+    input.value=count?'3':'5.00';
+  };
+  function candidates(rows,now){
+    const available=[];
+    const seen=new Set();
+    for(const row of rows){
+      if(!row.coupon)continue;
+      const {match,model}=row.coupon;
+      const kickoff=Date.parse(match.time_utc||match.utcDate);
+      if(!(kickoff>now)||seen.has(match.id))continue;
+      const options=model.audit.filter(o=>o.period==='fulltime'&&Number.isFinite(o.after)&&
+        o.after>0&&Number.isFinite(+o.price)&&+o.price>1)
+        .map(o=>({...o,price:+o.price})).sort((a,b)=>b.after-a.after||a.price-b.price);
+      if(options.length){
+        seen.add(match.id);
+        available.push({match,model,options});
+      }
+    }
+    return available;
+  }
+  function select(matches,kind,value){
+    if(kind==='count'){
+      if(matches.length<value)return null;
+      const picks=matches.map(m=>({...m,option:m.options[0]}))
+        .sort((a,b)=>b.option.after-a.option.after||a.option.price-b.option.price).slice(0,value);
+      return {picks,odds:picks.reduce((total,p)=>total*p.option.price,1)};
+    }
+    const target=Math.log(value);
+    const buckets=Array.from({length:9},()=>new Map());
+    buckets[0].set(0,{picks:[],logOdds:0,quality:0});
+    for(const match of matches){
+      for(let count=8;count>=1;count--){
+        const bucket=buckets[count];
+        for(const previous of buckets[count-1].values()){
+          for(const option of match.options){
+            const logOdds=previous.logOdds+Math.log(option.price);
+            const distance=Math.abs(logOdds-target);
+            const key=Math.round(logOdds*100);
+            const quality=previous.quality+Math.log(option.after);
+            const best=bucket.get(key);
+            if(!best||quality>best.quality||(quality===best.quality&&distance<best.distance)){
+              bucket.set(key,{picks:[...previous.picks,{...match,option}],logOdds,quality,distance});
+            }
+          }
+        }
+        if(bucket.size>80){
+          const best=[...bucket].sort((a,b)=>a[1].distance-b[1].distance).slice(0,80);
+          buckets[count]=new Map(best);
+        }
+      }
+    }
+    const choices=buckets.slice(1).flatMap(bucket=>[...bucket.values()]);
+    choices.sort((a,b)=>{
+      const near=a.distance<=Math.log(1.03),otherNear=b.distance<=Math.log(1.03);
+      if(near!==otherNear)return Number(otherNear)-Number(near);
+      return near?b.quality-a.quality||a.distance-b.distance:a.distance-b.distance||b.quality-a.quality;
+    });
+    const choice=choices[0];
+    return choice?{picks:choice.picks,odds:Math.exp(choice.logOdds)}:null;
+  }
+  function show(coupon,kind,target){
+    add(result,'h3','ARENA AI · '+coupon.picks.length+' maç · Toplam oran '+format(coupon.odds));
+    if(kind==='target')add(result,'small','Hedef '+format(target)+' · Bulunan '+format(coupon.odds));
+    for(const {match,model,option} of coupon.picks){
+      const card=add(result,'article','');
+      const teams=[match.home_team.name,match.away_team.name];
+      add(card,'strong',teams.join(' – '));
+      add(card,'p',option.label+' · İDDAA '+format(option.price));
+      add(card,'p','ARENA AI %'+format(option.after*100,1));
+      add(card,'small','Veri analizi %'+format(option.before*100,1)+' · İDDAA piyasa olasılığı %'+format(option.q*100,1));
+      for(const [index,name] of teams.entries()){
+        const line=model.standings[index];
+        const rank=line?' · Lig sırası '+line.rank:'';
+        add(card,'small',name+' · Form: '+model.form[index].join(' ')+' · Beklenen gol '+format(model.goals[index])+rank);
+      }
+      const details=add(card,'button','Maç analizini aç');
+      details.type='button';
+      details.onclick=()=>window.taLiveDetail(match);
+    }
+  }
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(running)return;
+    if(!window.taAdmin){
+      status.textContent='Kupon oluşturmak için İDDAA erişimi olan yönetici hesabıyla giriş yapın.';
+      return;
+    }
+    const kind=mode.value,value=input.valueAsNumber;
+    if(!form.reportValidity()||!Number.isFinite(value))return;
+    running=true;
+    form.querySelectorAll('select,input,button').forEach(control=>control.disabled=true);
+    result.replaceChildren();
+    status.textContent='İDDAA fikstürü yükleniyor…';
+    try{
+      const report=await window.taArenaOdds.auditAll((rows,total)=>{
+        status.textContent='ARENA AI maçları inceliyor · '+rows.length+'/'+total;
+      },()=>!window.taAdmin,null,window.taCreateAuditIO(),true);
+      if(!window.taAdmin){status.textContent='Yönetici oturumu kapandı.';return;}
+      const matches=candidates(report.rows,Date.now());
+      const coupon=select(matches,kind,value);
+      if(!coupon){
+        status.textContent=matches.length?matches.length+' uygun maç bulundu. Daha düşük bir maç sayısı seçin.':'Güncel İDDAA oranı ve yeterli Arena AI verisi olan maç bulunamadı.';
+        return;
+      }
+      status.textContent=matches.length+' uygun maç değerlendirildi · G: Galibiyet, B: Beraberlik, M: Mağlubiyet';
+      show(coupon,kind,value);
+    }catch(error){
+      status.textContent=error.message||'Kupon verisi alınamadı.';
+    }finally{
+      running=false;
+      form.querySelectorAll('select,input,button').forEach(control=>control.disabled=false);
+    }
+  };
 })();
 </script>
