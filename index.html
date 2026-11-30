@@ -1790,21 +1790,25 @@ window.taArenaLiveUpdate=async match=>{
       add(archive,'small',new Date(data.time).toLocaleString('tr-TR'));
       const ranked=[...data.matches].filter(m=>m.options.length).sort((a,b)=>b.options[0].after-a.options[0].after);
       const coupons=[];const seen=new Set();
-      for(let offset=0;offset<ranked.length&&coupons.length<20;offset++){
-        for(const count of [3,4,5,6,7,8]){
-          const pool=ranked.slice(offset,offset+count);
-          if(pool.length!==count)continue;
-          const coupon=select(pool,'target',2.1);
-          if(!coupon||coupon.odds<2)continue;
-          const signature=coupon.picks.map(p=>p.match.id+':'+p.option.label).sort().join('|');
-          if(seen.has(signature))continue;seen.add(signature);coupons.push(coupon);
-          if(coupons.length===20)break;
+      for(const highRisk of [false,true]){
+        const limit=highRisk?5:15;
+        let made=0;
+        for(let offset=0;offset<ranked.length&&made<limit;offset++){
+          for(const count of [3,4,5,6,7,8]){
+            const pool=ranked.slice(offset,offset+count);
+            if(pool.length!==count)continue;
+            const coupon=highRisk?select(pool,'target',8+made*3):select(pool,'count',count);
+            if(!coupon|| (highRisk&&coupon.odds<5))continue;
+            const signature=coupon.picks.map(p=>p.match.id+':'+p.option.label).sort().join('|');
+            if(seen.has(signature))continue;seen.add(signature);coupons.push({...coupon,highRisk});made++;
+            if(made===limit)break;
+          }
         }
       }
       for(const [index,coupon] of coupons.entries()){
         const card=add(archive,'article','');card.className='ta-modern-slip';
         const head=add(card,'div','');head.className='ta-slip-head';
-        add(head,'strong','✦ ARENA AI');add(head,'small','Kupon #'+(index+1));
+        const brand=add(head,'div','');add(brand,'strong','✦ ARENA AI');if(coupon.highRisk){const risk=add(brand,'small','YÜKSEK RİSK · YÜKSEK ORAN');risk.style.color='#ff7777';}add(head,'small','Kupon #'+(index+1));
         for(const p of coupon.picks){
           const line=add(card,'div','');line.className='ta-slip-line';
           const teams=add(line,'div','');add(teams,'div',p.match.home_team.name);add(teams,'div',p.match.away_team.name);add(teams,'small',p.option.label);
@@ -1814,7 +1818,7 @@ window.taArenaLiveUpdate=async match=>{
         const total=add(card,'div','');total.className='ta-slip-total';const label=add(total,'div','');add(label,'small','TOPLAM ORAN');add(label,'small',coupon.picks.length+' maç');add(total,'strong',format(coupon.odds));
         add(card,'small','ARENA AI · Maç öncesi analiz').className='ta-slip-footer';
       }
-      if(!coupons.length)add(archive,'p','Minimum 2,00 toplam oran için yeterli uygun veri yok.');
+      if(!coupons.length)add(archive,'p','Kupon oluşturmak için yeterli uygun veri yok.');
       add(archive,'small','Model tahminleri garanti değildir.');
 
     }else add(archive,'p','Bugünün analizi henüz kaydedilmedi.');
