@@ -1435,8 +1435,28 @@ rows=all;fixture=null;render();if(days===1&&offset===0){try{const matches=new Ma
 <script>(()=>{const old=window.showPage;window.showPage=function(id,...args){if(id==='stats'&&window.taAdmin!==true)return old.call(this,'coupon',document.querySelector('nav button[onclick*=coupon]'));return old.call(this,id,...args);};const sync=window.taSyncAccountAdmin;window.taSyncAccountAdmin=function(){sync?.();if(window.taAdmin!==true&&document.getElementById('stats').classList.contains('active'))window.showPage('coupon',document.querySelector('nav button[onclick*=coupon]'));};})();</script>
 
 <script>
-(()=>{let cache=null,loading=null;
-async function records(){if(cache&&Date.now()-cache.at<60000)return cache.rows;if(loading)return loading;loading=(async()=>{let cursor='',rows=[];for(let i=0;i<20;i++){const u=new URL('https://tahminarena-ai.admalkan007.workers.dev/success');u.search=new URLSearchParams({days:7,offset:0,cursor});const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP');const j=await r.json();if(!Array.isArray(j.items))throw Error('data');rows.push(...j.items);if(!j.next){cache={at:Date.now(),rows};return rows;}cursor=j.next;}throw Error('pagination');})().finally(()=>loading=null);return loading;}
+(()=>{
+async function findSavedPrediction(match){
+  const kickoff=Date.parse(match.time_utc||match.utcDate||match.date);
+  const name=[match.home_team?.name,match.away_team?.name].join(' – ');
+  const seen=new Set();
+  let cursor='';
+  do{
+    if(seen.has(cursor))throw Error('Tekrarlanan kayıt sayfası');
+    seen.add(cursor);
+    const url=new URL('https://tahminarena-ai.admalkan007.workers.dev/success');
+    url.search=new URLSearchParams({days:7,offset:0,cursor});
+    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const page=await response.json();
+    if(!Array.isArray(page.items))throw Error('Geçersiz kayıt verisi');
+    const saved=page.items.find(row=>String(row.id)===String(match.id)&&
+      (Number(row.kickoff)===kickoff||row.name===name));
+    if(saved)return saved;
+    cursor=page.next;
+  }while(cursor);
+  return null;
+}
 function splitTeam(label,m){
   for(const [index,team] of [m.home_team,m.away_team].entries()){
     const prefix=team?.name&&team.name+' · ';
@@ -1456,7 +1476,7 @@ window.taArenaLiveUpdate=async match=>{
   if(window.taAdmin!==true||!dialog.open||tab.getAttribute('aria-pressed')!=='true')return;
   if(view?.match.id!==match.id){
     category='Maç sonucu';
-    view={match,loading:false,stats:null,statsPending:false,nextStatsAt:0};
+    view={match,loading:false,stats:null,statsPending:false,nextStatsAt:0,saved:null,nextRecordAt:0,recordError:false};
   }
   const state=view;
   state.match=match;
@@ -1474,10 +1494,14 @@ window.taArenaLiveUpdate=async match=>{
       });
   }
   try{
-    const rows=await records();
-    if(!active(state))return;
-    const m=state.match,stats=state.stats;
-    const kickoff=Date.parse(m.time_utc||m.utcDate||m.date);const name=[m.home_team?.name,m.away_team?.name].join(' – ');const r=rows.find(x=>String(x.id)===String(m.id)&&(Number(x.kickoff)===kickoff||x.name===name));const score=v=>v!=null&&String(v).trim()!==''&&Number.isInteger(Number(v))&&Number(v)>=0?Number(v):null;const h=score(m.live_data?.score_home??m.live_data?.match?.score_home??m.score_home),a=score(m.live_data?.score_away??m.live_data?.match?.score_away??m.score_away);const groups=[];for(const p of r?.picks||[]){const os=p.options||[];if(os.length!==(p.cat==='Maç sonucu'?3:2)||p.legacy===true||!os.every(o=>Number.isFinite(o.p)&&o.p>=0&&o.p<=1))continue;const vs=os.map(o=>Number.isInteger(h)&&Number.isInteger(a)?occurrence(o,p.cat,m,h,a,stats):undefined);if(vs.some(v=>v===undefined))continue;groups.push({p,os:os.map((option,index)=>({...option,color:vs[index]===true?'#65cf91':vs[index]===false?'#ef8888':'#aaa'}))});}
+    if(!state.saved&&Date.now()>=state.nextRecordAt){
+      state.saved=await findSavedPrediction(state.match);
+      state.nextRecordAt=Date.now()+30000;
+      state.recordError=false;
+    }
+    if(!active(state)||!state.saved&&state.recordError)return;
+    const m=state.match,stats=state.stats,r=state.saved;
+    const score=v=>v!=null&&String(v).trim()!==''&&Number.isInteger(Number(v))&&Number(v)>=0?Number(v):null;const h=score(m.live_data?.score_home??m.live_data?.match?.score_home??m.score_home),a=score(m.live_data?.score_away??m.live_data?.match?.score_away??m.score_away);const groups=[];for(const p of r?.picks||[]){const os=p.options||[];if(os.length!==(p.cat==='Maç sonucu'?3:2)||p.legacy===true||!os.every(o=>Number.isFinite(o.p)&&o.p>=0&&o.p<=1))continue;const vs=os.map(o=>Number.isInteger(h)&&Number.isInteger(a)?occurrence(o,p.cat,m,h,a,stats):undefined);if(vs.some(v=>v===undefined))continue;groups.push({p,os:os.map((option,index)=>({...option,color:vs[index]===true?'#65cf91':vs[index]===false?'#ef8888':'#aaa'}))});}
     function percentage(option,parent,color){
       add('strong',option?'%'+(option.p*100).toFixed(1):'—',parent).style.color=color;
     }
@@ -1559,7 +1583,12 @@ window.taArenaLiveUpdate=async match=>{
     }
     render();
   }catch{
-    if(active(state)){out.replaceChildren();add('p','Kayıtlı tahminler şu an alınamadı.',out);}
+    state.recordError=true;
+    state.nextRecordAt=Date.now()+8000;
+    if(active(state)){
+      out.replaceChildren();
+      add('p','Kayıtlı tahminler şu an alınamadı. Tekrar deneniyor…',out);
+    }
   }finally{
     state.loading=false;
   }
