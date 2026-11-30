@@ -1805,10 +1805,12 @@ window.taArenaLiveUpdate=async match=>{
           }
         }
       }
+      const specialPicks=ranked.filter(m=>new Date(Date.parse(m.match.time_utc||m.match.utcDate)).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})===data.day).map(m=>({...m,option:m.options.find(o=>o.price>=1.6&&o.after>=0.75)})).filter(m=>m.option);
+      if(specialPicks.length){coupons.unshift({special:true,picks:specialPicks,odds:specialPicks.reduce((v,p)=>v*p.option.price,1)});}else add(archive,'p','Günün özel kuponu: 1,60 oran ve %75 model eşiğini birlikte karşılayan maç yok.');
       for(const [index,coupon] of coupons.entries()){
         const card=add(archive,'article','');card.className='ta-modern-slip';
         const head=add(card,'div','');head.className='ta-slip-head';
-        const brand=add(head,'div','');add(brand,'strong','✦ ARENA AI');if(coupon.highRisk){const risk=add(brand,'small','YÜKSEK RİSK · YÜKSEK ORAN');risk.style.color='#ff7777';}add(head,'small','Kupon #'+(index+1));
+        const brand=add(head,'div','');add(brand,'strong','✦ ARENA AI');if(coupon.special)add(brand,'small','GÜNÜN ÖZEL KUPONU · 1,60+ / AI %75+');if(coupon.highRisk){const risk=add(brand,'small','YÜKSEK RİSK · YÜKSEK ORAN');risk.style.color='#ff7777';}add(head,'small','Kupon #'+(index+1));
         for(const p of coupon.picks){
           const line=add(card,'div','');line.className='ta-slip-line';
           const teams=add(line,'div','');add(teams,'div',p.match.home_team.name);add(teams,'div',p.match.away_team.name);add(teams,'small',p.option.label);
