@@ -1623,11 +1623,21 @@ window.taArenaLiveUpdate=async match=>{
 #ta-ai-coupon article p{margin:6px 0}
 #ta-ai-coupon small{display:block;color:#ccc;margin-top:5px}
 #ta-ai-coupon [hidden]{display:none}
+#ta-ai-coupon .ta-cp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 0}
+#ta-ai-coupon .ta-cp-price{color:#f4c542;font-size:19px;white-space:nowrap}
+#ta-ai-coupon .ta-cp-badge{display:inline-block;background:#444;color:#eee;font-size:10px;padding:3px 6px;border-radius:4px}
+#ta-ai-coupon .ta-cp-ai{color:#e5c36b}
+#ta-ai-coupon .ta-cp-track{height:4px;background:#444;border-radius:4px;overflow:hidden;margin:6px 0 12px}
+#ta-ai-coupon .ta-cp-track i{display:block;height:100%;background:#e5c36b}
+#ta-ai-coupon .ta-cp-team{font-weight:600;margin:4px 0}
+#ta-ai-coupon details{margin-top:10px;color:#ccc;font-size:12px}
+#ta-ai-coupon summary{cursor:pointer}
+
 </style>
 <script>
 (()=>{
   const root=document.getElementById('ta-coupon-builder');
-  root.innerHTML='<div class="card" id="ta-ai-coupon"><h2>YZ Kupon Merkezi</h2><form><label>Kupon türü<select name="mode"><option value="count">Maç sayısına göre</option><option value="target">Hedef toplam orana göre</option></select></label><label><span>Maç sayısı</span><input name="value" type="number" min="1" max="8" step="1" value="3" required></label><button type="submit">ARENA AI kuponu oluştur</button></form><p role="status"></p><div class="ta-coupon-result"></div></div>';
+  root.innerHTML='<div class="card" id="ta-ai-coupon"><h2>Kupon Üreticisi</h2><form><label>Kupon türü<select name="mode"><option value="count">Maç sayısına göre</option><option value="target">Hedef toplam orana göre</option></select></label><label><span>Maç sayısı</span><input name="value" type="number" min="1" max="8" step="1" value="3" required></label><button type="submit">ARENA AI kuponu oluştur</button></form><p role="status"></p><div class="ta-coupon-result"></div></div>';
   const form=root.querySelector('form'),mode=form.elements.mode,input=form.elements.value;
   const status=root.querySelector('[role="status"]');
   const result=root.querySelector('.ta-coupon-result');
@@ -1711,19 +1721,25 @@ window.taArenaLiveUpdate=async match=>{
     for(const {match,model,option} of coupon.picks){
       const card=add(result,'article','');
       const teams=[match.home_team.name,match.away_team.name];
-      add(card,'strong',teams.join(' – '));
-      add(card,'p',option.label+' · İDDAA '+format(option.price));
-      add(card,'p','ARENA AI %'+format(option.after*100,1));
-      add(card,'small','Veri analizi %'+format(option.before*100,1)+' · İDDAA piyasa olasılığı %'+format(option.q*100,1));
+      const badge=add(card,'span','MAÇ ÖNCESİ');badge.className='ta-cp-badge';
+      const top=add(card,'div','');top.className='ta-cp-top';
+      add(top,'strong',option.label);
+      const price=add(top,'strong',format(option.price));price.className='ta-cp-price';price.title='Gerçek İDDAA oranı';
+      const ai=add(card,'small','ARENA AI %'+format(option.after*100,1));ai.className='ta-cp-ai';
+      const track=add(card,'div','');track.className='ta-cp-track';const fill=add(track,'i','');fill.style.width=Math.max(0,Math.min(100,option.after*100))+'%';
+      add(card,'small',match.league?.name||'');
+      for(const name of teams){const row=add(card,'div',name);row.className='ta-cp-team';}
+      const date=new Date(match.time_utc||match.utcDate);
+      if(Number.isFinite(date.getTime()))add(card,'small',date.toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}));
+      const detail=add(card,'details','');add(detail,'summary','ARENA AI analiz detayları');
+      add(detail,'small','Veri analizi %'+format(option.before*100,1)+' · İDDAA piyasa olasılığı %'+format(option.q*100,1));
       for(const [index,name] of teams.entries()){
         const line=model.standings[index];
-        const rank=line?' · Lig sırası '+line.rank:'';
-        add(card,'small',name+' · Form: '+model.form[index].join(' ')+' · Beklenen gol '+format(model.goals[index])+rank);
+        add(detail,'small',name+' · Form: '+model.form[index].join(' ')+' · Beklenen gol '+format(model.goals[index])+(line?' · Lig sırası '+line.rank:''));
       }
-      const details=add(card,'button','Maç analizini aç');
-      details.type='button';
-      details.onclick=()=>window.taLiveDetail(match);
+      const button=add(detail,'button','Maç analizini aç');button.type='button';button.onclick=()=>window.taLiveDetail(match);
     }
+    add(result,'small','Oranlar İDDAA veri kaynağından alınır; değişebilir. Model olasılığı garanti değildir.');
   }
   form.onsubmit=async event=>{
     event.preventDefault();
