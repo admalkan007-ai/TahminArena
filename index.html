@@ -1685,7 +1685,7 @@ window.taArenaLiveUpdate=async match=>{
       const kickoff=Date.parse(match.time_utc||match.utcDate);
       if(!(kickoff>now)||seen.has(match.id))continue;
       const options=model.audit.filter(o=>o.period==='fulltime'&&Number.isFinite(o.after)&&
-        o.after>0&&Number.isFinite(+o.price)&&+o.price>1)
+        o.after>0&&Number.isFinite(+o.price)&&+o.price>=1.5)
         .map(o=>({...o,price:+o.price})).sort((a,b)=>b.after-a.after||a.price-b.price);
       if(options.length){
         seen.add(match.id);
@@ -1764,7 +1764,7 @@ window.taArenaLiveUpdate=async match=>{
   const archivePanel=document.getElementById('ta-archive-panel');
   const archiveTab=document.getElementById('ta-archive-open');
   const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
-  const key='ta-coupon-daily-v2';
+  const key='ta-coupon-daily-v3';
   let cache=null,pending=null;
   function read(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}}
   function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
@@ -1776,7 +1776,7 @@ window.taArenaLiveUpdate=async match=>{
       const report=await window.taArenaOdds.auditAll((rows,total)=>{status.textContent='ARENA AI maçları inceliyor · '+rows.length+'/'+total;},()=>!window.taAdmin,day(),window.taCreateAuditIO(),true);
       if(!window.taAdmin)throw Error('Yönetici oturumu kapandı.');
       const matches=candidates(report.rows,Date.now());
-      const specialMatches=report.rows.filter(row=>row.coupon).map(row=>{const {match,model}=row.coupon;return {match,options:model.audit.filter(o=>Number.isFinite(o.after)&&Number.isFinite(+o.price)&&+o.price>=1.6&&o.after>=0.75).map(o=>({...o,price:+o.price}))};});
+      const specialMatches=report.rows.filter(row=>row.coupon).map(row=>{const {match,model}=row.coupon;return {match,options:model.audit.filter(o=>Number.isFinite(o.after)&&Number.isFinite(+o.price)&&+o.price>=1.5&&o.after>=0.75).map(o=>({...o,price:+o.price}))};});
       const data={day:day(),time:Date.now(),matches,specialMatches,scanTotal:report.total,scanDone:report.rows.length};
       if(report.rows.length===report.total){cache=data;save(key,data);}
       return data;
@@ -1799,7 +1799,7 @@ window.taArenaLiveUpdate=async match=>{
             const pool=ranked.slice(offset,offset+count);
             if(pool.length!==count)continue;
             const coupon=highRisk?select(pool,'target',8+made*3):select(pool,'count',count);
-            if(!coupon|| (highRisk&&coupon.odds<5))continue;
+            if(!coupon||coupon.odds<3|| (highRisk&&coupon.odds<5))continue;
             const signature=coupon.picks.map(p=>p.match.id+':'+p.option.label).sort().join('|');
             if(seen.has(signature))continue;seen.add(signature);coupons.push({...coupon,highRisk});made++;
             if(made===limit)break;
@@ -1807,14 +1807,15 @@ window.taArenaLiveUpdate=async match=>{
         }
       }
       const todayMatches=(data.specialMatches||[]).filter(m=>new Date(Date.parse(m.match.time_utc||m.match.utcDate)).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})===data.day);
-      const specialPicks=todayMatches.map(m=>({...m,option:m.options.filter(o=>o.price>=1.6&&o.after>=0.75).sort((a,b)=>b.after-a.after||b.price-a.price)[0]})).filter(m=>m.option);
+      let specialPicks=todayMatches.map(m=>({...m,option:m.options.filter(o=>o.price>=1.5&&o.after>=0.75).sort((a,b)=>b.after-a.after||b.price-a.price)[0]})).filter(m=>m.option);
+      if(specialPicks.reduce((v,p)=>v*p.option.price,1)<3)specialPicks=[];
       coupons.push({special:true,picks:specialPicks,odds:specialPicks.reduce((v,p)=>v*p.option.price,1),scanned:data.scanDone,total:data.scanTotal,modeled:todayMatches.length});
       coupons.sort((a,b)=>b.odds-a.odds);
       for(const [index,coupon] of coupons.entries()){
         const card=add(archive,'article','');card.className='ta-modern-slip';
         const head=add(card,'div','');head.className='ta-slip-head';
-        const brand=add(head,'div','');add(brand,'strong','✦ ARENA AI');if(coupon.special)add(brand,'small','GÜNÜN ÖZEL KUPONU · 1,60+ / AI %75+');if(coupon.highRisk){const risk=add(brand,'small','YÜKSEK RİSK · YÜKSEK ORAN');risk.style.color='#ff7777';}add(head,'small','Kupon #'+(index+1));
-        if(coupon.special){add(card,'small',coupon.scanned+'/'+coupon.total+' İDDAA maçı tarandı · '+coupon.modeled+' model sonucu · '+coupon.picks.length+' uygun seçim');if(!coupon.picks.length)add(card,'p','1,60 oran ve %75 AI şartını birlikte sağlayan seçim bulunamadı.');}
+        const brand=add(head,'div','');add(brand,'strong','✦ ARENA AI');if(coupon.special)add(brand,'small','GÜNÜN ÖZEL KUPONU · 1,50+ / AI %75+');if(coupon.highRisk){const risk=add(brand,'small','YÜKSEK RİSK · YÜKSEK ORAN');risk.style.color='#ff7777';}add(head,'small','Kupon #'+(index+1));
+        if(coupon.special){add(card,'small',coupon.scanned+'/'+coupon.total+' İDDAA maçı tarandı · '+coupon.modeled+' model sonucu · '+coupon.picks.length+' uygun seçim');if(!coupon.picks.length)add(card,'p','1,50 maç oranı, %75 AI ve minimum 3 toplam oran şartları sağlanamadı.');}
         for(const p of [...coupon.picks].sort((a,b)=>b.option.price-a.option.price)){
           const line=add(card,'div','');line.className='ta-slip-line';
           const teams=add(line,'div','');add(teams,'div',p.match.home_team.name);add(teams,'div',p.match.away_team.name);add(teams,'small',p.option.label);
@@ -1861,7 +1862,7 @@ window.taArenaLiveUpdate=async match=>{
       const data=await daily();
       const matches=data.matches.filter(m=>Date.parse(m.match.time_utc||m.match.utcDate)>Date.now());
       add(result,'small','Oran kaydı: '+new Date(data.time).toLocaleString('tr-TR')+' · Güncel oran değişebilir.');
-      const coupon=select(matches,kind,value);
+      const coupon=select(matches,kind,value);if(coupon&&coupon.odds<3){status.textContent='Minimum toplam oran 3 sağlanamadı.';return;}
       if(!coupon){
         status.textContent=matches.length?matches.length+' uygun maç bulundu. Daha düşük bir maç sayısı seçin.':'Güncel İDDAA oranı ve yeterli Arena AI verisi olan maç bulunamadı.';
         return;
