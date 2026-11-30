@@ -1741,6 +1741,55 @@ window.taArenaLiveUpdate=async match=>{
     }
     add(result,'small','Oranlar İDDAA veri kaynağından alınır; değişebilir. Model olasılığı garanti değildir.');
   }
+  const nav=add(root.querySelector('#ta-ai-coupon'),'div','');
+  nav.style.cssText='display:flex;gap:8px;margin:12px 0';
+  const builderTab=add(nav,'button','Kupon Üreticisi'), archiveTab=add(nav,'button','Kuponlarım');
+  builderTab.type=archiveTab.type='button';
+  form.before(nav);
+  const archive=add(root.querySelector('#ta-ai-coupon'),'section','');archive.hidden=true;
+  const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
+  const key='ta-coupon-daily-v1';
+  let cache=null,pending=null;
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+  async function daily(){
+    const old=cache||read(key);
+    if(old?.day===day())return old;
+    if(pending)return pending;
+    pending=(async()=>{
+      const report=await window.taArenaOdds.auditAll((rows,total)=>{status.textContent='ARENA AI maçları inceliyor · '+rows.length+'/'+total;},()=>!window.taAdmin,null,window.taCreateAuditIO(),true);
+      if(!window.taAdmin)throw Error('Yönetici oturumu kapandı.');
+      const matches=candidates(report.rows,Date.now());
+      const data={day:day(),time:Date.now(),matches};
+      if(matches.length){cache=data;save(key,data);}
+      return data;
+    })();
+    try{return await pending;}finally{pending=null;}
+  }
+  function renderArchive(data){
+    archive.replaceChildren();
+    add(archive,'h3','ARENA AI · Günlük analiz arşivi');
+    add(archive,'small','Bu cihazdaki günlük kayıtlar. Oranlar analiz anına aittir.');
+    if(data?.day===day()){
+      add(archive,'small',new Date(data.time).toLocaleString('tr-TR'));
+      const ranked=[...data.matches].sort((a,b)=>b.options[0].after-a.options[0].after).slice(0,20);
+      for(const m of ranked){
+        const card=add(archive,'article','');
+        add(card,'strong','ARENA AI');
+        add(card,'div',m.match.home_team.name+' – '+m.match.away_team.name);
+        add(card,'small',m.options[0].label+' · Model %'+format(m.options[0].after*100,1)+' · Kayıtlı oran '+format(m.options[0].price));
+      }
+    }else add(archive,'p','Bugünün analizi henüz kaydedilmedi.');
+    const manualKey='ta-coupon-manual-v1';
+    for(const item of read(manualKey)||[]){const card=add(archive,'article','');add(card,'strong','Yönetici paylaşımı');add(card,'p',item);}
+    if(window.taAdmin){
+      const input=add(archive,'textarea','');input.placeholder='Manuel paylaşım';input.style.width='100%';
+      const button=add(archive,'button','Bu cihazda paylaşımı kaydet');button.type='button';
+      button.onclick=()=>{if(!window.taAdmin||!input.value.trim())return;save(manualKey,[input.value.trim(),...(read(manualKey)||[])]);renderArchive(data);};
+    }
+  }
+  builderTab.onclick=()=>{archive.hidden=true;form.hidden=false;result.hidden=false;};
+  archiveTab.onclick=async()=>{archive.hidden=false;form.hidden=true;result.hidden=true;renderArchive(cache||read(key));if(window.taAdmin){try{const data=await daily();if(!archive.hidden)renderArchive(data);status.textContent='Günlük analiz hazır.';}catch(e){status.textContent=e.message;}}};
   form.onsubmit=async event=>{
     event.preventDefault();
     if(running)return;
@@ -1755,11 +1804,9 @@ window.taArenaLiveUpdate=async match=>{
     result.replaceChildren();
     status.textContent='İDDAA fikstürü yükleniyor…';
     try{
-      const report=await window.taArenaOdds.auditAll((rows,total)=>{
-        status.textContent='ARENA AI maçları inceliyor · '+rows.length+'/'+total;
-      },()=>!window.taAdmin,null,window.taCreateAuditIO(),true);
-      if(!window.taAdmin){status.textContent='Yönetici oturumu kapandı.';return;}
-      const matches=candidates(report.rows,Date.now());
+      const data=await daily();
+      const matches=data.matches.filter(m=>Date.parse(m.match.time_utc||m.match.utcDate)>Date.now());
+      add(result,'small','Oran kaydı: '+new Date(data.time).toLocaleString('tr-TR')+' · Güncel oran değişebilir.');
       const coupon=select(matches,kind,value);
       if(!coupon){
         status.textContent=matches.length?matches.length+' uygun maç bulundu. Daha düşük bir maç sayısı seçin.':'Güncel İDDAA oranı ve yeterli Arena AI verisi olan maç bulunamadı.';
