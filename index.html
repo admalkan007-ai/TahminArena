@@ -174,6 +174,7 @@ window.taQuota={keys:()=>[],take:()=>{document.getElementById('ta-auth-launch')?
 <div class="new-member"><h2>ARENA PREMIUM</h2><small>Ücretsiz test erişimi · Ödeme alınmaz</small><hr><span>ANALİZ HAKKI</span><h2>Sınırsız <b style="float:right;font-size:36px">∞</b></h2><button type="button" id="ta-prem-back">‹ Üyelik planları</button></div>
 <div class="card"><button class="ta-prem-match" id="ta-prem-enter">Detaylı Maç Analizi ›</button></div>
 <div class="card"><button class="ta-prem-match" id="ta-coupon-open" type="button">YZ Kupon Merkezi ›</button><div id="ta-coupon-panel" hidden><div id="ta-coupon-builder"></div><button type="button" id="ta-coupon-close">‹ Kapat</button></div></div>
+<div class="card"><button class="ta-prem-match" id="ta-archive-open" type="button" aria-expanded="false">Kuponlarım ›</button><div id="ta-archive-panel" hidden><div id="ta-archive-content" class="ta-archive-content"></div><button class="ta-prem-match" id="ta-archive-close" type="button">‹ Kapat</button></div></div>
 <div class="card" id="ta-prem-list" hidden><button class="ta-prem-match" id="ta-prem-list-back">‹ Premium</button><h2>Günün maçları</h2><div id="ta-prem-games"></div></div>
 <div class="card" id="ta-prem-analysis" hidden></div>
 </div>
@@ -1632,6 +1633,12 @@ window.taArenaLiveUpdate=async match=>{
 #ta-ai-coupon .ta-cp-team{font-weight:600;margin:4px 0}
 #ta-ai-coupon details{margin-top:10px;color:#ccc;font-size:12px}
 #ta-ai-coupon summary{cursor:pointer}
+#ta-archive-panel[hidden]{display:none!important}
+.ta-archive-content article{padding:12px;margin:8px 0;background:#222;border-radius:10px;color:#eee}
+.ta-archive-content h3,.ta-archive-content article strong{color:#e5c36b}
+.ta-archive-content small{display:block;color:#ccc;margin:6px 0}
+.ta-archive-content textarea{box-sizing:border-box;background:#222;color:#eee;padding:10px;border:1px solid #80682e;border-radius:8px}
+.ta-archive-content button{width:100%;padding:10px;margin:8px 0;background:#222;color:#e5c36b;border:1px solid #80682e;border-radius:8px}
 
 </style>
 <script>
@@ -1741,12 +1748,9 @@ window.taArenaLiveUpdate=async match=>{
     }
     add(result,'small','Oranlar İDDAA veri kaynağından alınır; değişebilir. Model olasılığı garanti değildir.');
   }
-  const nav=add(root.querySelector('#ta-ai-coupon'),'div','');
-  nav.style.cssText='display:flex;gap:8px;margin:12px 0';
-  const builderTab=add(nav,'button','Kupon Üreticisi'), archiveTab=add(nav,'button','Kuponlarım');
-  builderTab.type=archiveTab.type='button';
-  form.before(nav);
-  const archive=add(root.querySelector('#ta-ai-coupon'),'section','');archive.hidden=true;
+  const archive=document.getElementById('ta-archive-content');
+  const archivePanel=document.getElementById('ta-archive-panel');
+  const archiveTab=document.getElementById('ta-archive-open');
   const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
   const key='ta-coupon-daily-v1';
   let cache=null,pending=null;
@@ -1788,8 +1792,14 @@ window.taArenaLiveUpdate=async match=>{
       button.onclick=()=>{if(!window.taAdmin||!input.value.trim())return;save(manualKey,[input.value.trim(),...(read(manualKey)||[])]);renderArchive(data);};
     }
   }
-  builderTab.onclick=()=>{archive.hidden=true;form.hidden=false;result.hidden=false;};
-  archiveTab.onclick=async()=>{archive.hidden=false;form.hidden=true;result.hidden=true;renderArchive(cache||read(key));if(window.taAdmin){try{const data=await daily();if(!archive.hidden)renderArchive(data);status.textContent='Günlük analiz hazır.';}catch(e){status.textContent=e.message;}}};
+  function closeArchive(){archivePanel.hidden=true;archiveTab.setAttribute('aria-expanded','false');}
+  document.getElementById('ta-archive-close').onclick=closeArchive;
+  archiveTab.onclick=async()=>{
+    if(!archivePanel.hidden){closeArchive();return;}
+    archivePanel.hidden=false;archiveTab.setAttribute('aria-expanded','true');
+    renderArchive(cache||read(key));
+    if(window.taAdmin){const note=add(archive,'p','ARENA AI günlük analiz yükleniyor…');try{const data=await daily();if(!archivePanel.hidden)renderArchive(data);}catch(e){note.textContent=e.message;}}
+  };
   form.onsubmit=async event=>{
     event.preventDefault();
     if(running)return;
