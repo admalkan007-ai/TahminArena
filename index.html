@@ -1772,17 +1772,35 @@ window.taArenaLiveUpdate=async match=>{
   }
   function renderArchive(data){
     archive.replaceChildren();
-    add(archive,'h3','ARENA AI · Günlük analiz arşivi');
+    add(archive,'h3','ARENA AI · Günlük kuponlar');
     add(archive,'small','Bu cihazdaki günlük kayıtlar. Oranlar analiz anına aittir.');
     if(data?.day===day()){
       add(archive,'small',new Date(data.time).toLocaleString('tr-TR'));
-      const ranked=[...data.matches].sort((a,b)=>b.options[0].after-a.options[0].after).slice(0,20);
-      for(const m of ranked){
-        const card=add(archive,'article','');
-        add(card,'strong','ARENA AI');
-        add(card,'div',m.match.home_team.name+' – '+m.match.away_team.name);
-        add(card,'small',m.options[0].label+' · Model %'+format(m.options[0].after*100,1)+' · Kayıtlı oran '+format(m.options[0].price));
+      const ranked=[...data.matches].filter(m=>m.options.length).sort((a,b)=>b.options[0].after-a.options[0].after);
+      const coupons=[];const seen=new Set();
+      for(let offset=0;offset<ranked.length&&coupons.length<20;offset++){
+        for(const count of [2,3,4]){
+          const pool=ranked.slice(offset,offset+count);
+          if(pool.length!==count)continue;
+          const coupon=select(pool,'count',count);
+          const signature=coupon.picks.map(p=>p.match.id).sort().join('|');
+          if(seen.has(signature))continue;seen.add(signature);coupons.push(coupon);
+          if(coupons.length===20)break;
+        }
       }
+      for(const [index,coupon] of coupons.entries()){
+        const card=add(archive,'article','');
+        add(card,'strong','ARENA AI · Kupon '+(index+1));
+        add(card,'small',coupon.picks.length+' maç · Toplam kayıtlı oran '+format(coupon.odds));
+        for(const p of coupon.picks){
+          const line=add(card,'div','');line.style.cssText='border-top:1px solid #444;padding:10px 0';
+          add(line,'div',p.match.home_team.name+' – '+p.match.away_team.name);
+          add(line,'small',p.option.label+' · '+format(p.option.price)+' · Model %'+format(p.option.after*100,1));
+        }
+      }
+      if(!coupons.length)add(archive,'p','Kupon oluşturmak için yeterli maç yok.');
+      add(archive,'small','Model tahminleri garanti değildir.');
+
     }else add(archive,'p','Bugünün analizi henüz kaydedilmedi.');
     const manualKey='ta-coupon-manual-v1';
     for(const item of read(manualKey)||[]){const card=add(archive,'article','');add(card,'strong','Yönetici paylaşımı');add(card,'p',item);}
