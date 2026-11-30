@@ -1805,19 +1805,22 @@ window.taArenaLiveUpdate=async match=>{
           }
         }
       }
-      const specialPicks=ranked.filter(m=>new Date(Date.parse(m.match.time_utc||m.match.utcDate)).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})===data.day).map(m=>({...m,option:m.options.find(o=>o.price>=1.6&&o.after>=0.75)})).filter(m=>m.option);
-      if(specialPicks.length){coupons.unshift({special:true,picks:specialPicks,odds:specialPicks.reduce((v,p)=>v*p.option.price,1)});}else add(archive,'p','Günün özel kuponu: 1,60 oran ve %75 model eşiğini birlikte karşılayan maç yok.');
+      const todayMatches=ranked.filter(m=>new Date(Date.parse(m.match.time_utc||m.match.utcDate)).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})===data.day);
+      const specialPicks=todayMatches.map(m=>({...m,option:m.options.filter(o=>o.price>=1.6&&o.after>=0.75).sort((a,b)=>b.after-a.after||b.price-a.price)[0]})).filter(m=>m.option);
+      coupons.push({special:true,picks:specialPicks,odds:specialPicks.reduce((v,p)=>v*p.option.price,1),scanned:todayMatches.length});
+      coupons.sort((a,b)=>b.odds-a.odds);
       for(const [index,coupon] of coupons.entries()){
         const card=add(archive,'article','');card.className='ta-modern-slip';
         const head=add(card,'div','');head.className='ta-slip-head';
         const brand=add(head,'div','');add(brand,'strong','✦ ARENA AI');if(coupon.special)add(brand,'small','GÜNÜN ÖZEL KUPONU · 1,60+ / AI %75+');if(coupon.highRisk){const risk=add(brand,'small','YÜKSEK RİSK · YÜKSEK ORAN');risk.style.color='#ff7777';}add(head,'small','Kupon #'+(index+1));
-        for(const p of coupon.picks){
+        if(coupon.special){add(card,'small',coupon.scanned+' uygun veri içeren günlük maç tarandı · '+coupon.picks.length+' eşleşme');if(!coupon.picks.length)add(card,'p','1,60 oran ve %75 AI şartını birlikte sağlayan seçim bulunamadı.');}
+        for(const p of [...coupon.picks].sort((a,b)=>b.option.price-a.option.price)){
           const line=add(card,'div','');line.className='ta-slip-line';
           const teams=add(line,'div','');add(teams,'div',p.match.home_team.name);add(teams,'div',p.match.away_team.name);add(teams,'small',p.option.label);
           const right=add(line,'div','');right.className='ta-slip-right';add(right,'strong',format(p.option.price));add(right,'small','AI %'+format(p.option.after*100,1));
           const track=add(card,'div','');track.className='ta-slip-track';const fill=add(track,'i','');fill.style.width=Math.min(100,Math.max(0,p.option.after*100))+'%';
         }
-        const total=add(card,'div','');total.className='ta-slip-total';const label=add(total,'div','');add(label,'small','TOPLAM ORAN');add(label,'small',coupon.picks.length+' maç');add(total,'strong',format(coupon.odds));
+        const total=add(card,'div','');total.className='ta-slip-total';const label=add(total,'div','');add(label,'small','TOPLAM ORAN');add(label,'small',coupon.picks.length+' maç');add(total,'strong',coupon.picks.length?format(coupon.odds):'—');
         add(card,'small','ARENA AI · Maç öncesi analiz').className='ta-slip-footer';
       }
       if(!coupons.length)add(archive,'p','Kupon oluşturmak için yeterli uygun veri yok.');
