@@ -3,6 +3,12 @@
 
 
 
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -1843,7 +1849,7 @@ window.taCouponAPI().then(result=>{loading.remove();if(!result.coupons.length)ad
   coupon.total > 0
     ? Number(coupon.total).toFixed(2)
     : '—'
-);add(overview,'small','Aç / Kapat');for(const p of coupon.picks){const line=add(card,'div','');line.className='ta-slip-line';const teams=add(line,'div','');add(teams,'div',p.home);add(teams,'div',p.away);const right=add(line,'div','');
+);add(overview,'small','Toplam oran · Aç / Kapat');for(const p of coupon.picks){const line=add(card,'div','');line.className='ta-slip-line';const teams=add(line,'div','');add(teams,'div',p.home);add(teams,'div',p.away);add(teams,'small',p.label);const right=add(line,'div','');
 right.className='ta-slip-right';
 add(right,'strong',
   p.price > 0
@@ -1902,4 +1908,8 @@ add(right,'strong',
 
 
 
+
+
+
+Bİ ÖNCEKİ İNDEXİ YAP
 
